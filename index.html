@@ -1,0 +1,945 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Fil Food</title>
+<meta name="claude:search" content="Fil Food restoran menyusi: stoldagi QR kod orqali ochiladigan sayt. Fastfud, salat va ichimliklarni tanlash, burgerni 3D konstruktorda o'zi yig'ish, buyurtma holatini jonli kuzatish va oshxona paneli. Uzbek tilidagi QR menyu va buyurtma ilovasi.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: sticky brand bar, four switchable views (menyu, konstruktor, buyurtmalar, xodimlar), fixed bottom nav on phones, cart as bottom sheet. */
+:root{
+  --bg:#F2F4EF; --surface:#FFFFFF; --sunk:#E7ECE5; --ink:#14211C; --muted:#586861; --line:#D9E0D8;
+  --brand:#E23B26; --brand-ink:#FFFFFF; --gold:#F5B213; --leaf:#1E8A59; --leaf-soft:#D7F0E3; --warn-soft:#FFF0C9;
+  --shadow:0 10px 30px rgba(20,33,28,.10);
+  --f-display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1512; --surface:#16231D; --sunk:#101C17; --ink:#EAF1EC; --muted:#9BAEA4; --line:#26362F;
+  --brand:#FF6A50; --brand-ink:#1A0A06; --gold:#F7C23D; --leaf:#3CCB8C; --leaf-soft:#15382A; --warn-soft:#3A2F10;
+  --shadow:0 10px 30px rgba(0,0,0,.45); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1512; --surface:#16231D; --sunk:#101C17; --ink:#EAF1EC; --muted:#9BAEA4; --line:#26362F;
+  --brand:#FF6A50; --brand-ink:#1A0A06; --gold:#F7C23D; --leaf:#3CCB8C; --leaf-soft:#15382A; --warn-soft:#3A2F10;
+  --shadow:0 10px 30px rgba(0,0,0,.45); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 150px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;line-height:1.05;letter-spacing:-.01em}
+.wrap{max-width:1040px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--bg);padding-block:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:800;font-size:24px;letter-spacing:-.02em}
+.logo svg{width:38px;height:38px}
+.chips{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-size:13px}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.chip.live .dot{background:var(--leaf);animation:pulse 1.6s infinite}
+.chip.table{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--leaf) 60%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+.tabs{display:none;gap:4px;margin-left:8px}
+.tab{padding:8px 14px;border-radius:99px;font-weight:700;color:var(--muted);position:relative}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.badge{position:absolute;top:-4px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:var(--brand);color:var(--brand-ink);font-size:11px;display:grid;place-items:center;padding:0 5px}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:55;display:flex;background:var(--surface);border-top:1px solid var(--line);
+  padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.bnav .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;border-radius:12px;padding:6px 4px}
+.bnav .tab svg{width:22px;height:22px}
+.bnav .badge{right:calc(50% - 22px)}
+@media(min-width:820px){.tabs{display:flex}.bnav{display:none}body{padding-block:0 110px}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center;background:var(--ink);color:var(--bg);border-radius:28px;padding:28px;overflow:hidden;position:relative;margin-block:8px 18px}
+.hero h1{font-size:clamp(30px,5.4vw,52px);font-weight:800}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p{margin:12px 0 0;max-width:46ch;opacity:.85}
+.hero .cta{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.hero-art{min-width:0;display:grid;place-items:center}
+.hero-art svg{width:100%;max-width:300px;height:auto}
+@media(max-width:700px){.hero{grid-template-columns:1fr;padding:22px}.hero-art{order:-1}.hero-art svg{max-width:170px}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:14px;font-weight:800;background:var(--brand);color:var(--brand-ink);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;border:2px solid currentColor}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn.small{padding:8px 14px;font-size:13px;border-radius:11px}
+.btn[disabled]{opacity:.5;cursor:default;transform:none}
+
+/* live banner */
+.banner{display:flex;gap:14px;align-items:center;background:var(--leaf-soft);border:1px solid color-mix(in srgb,var(--leaf) 40%,transparent);border-radius:18px;padding:12px 16px;margin-bottom:16px;cursor:pointer;text-align:left;width:100%}
+.banner b{font-family:var(--f-display);font-size:17px}
+.banner .bar{flex:1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--leaf) 20%,transparent);overflow:hidden;min-width:60px}
+.banner .bar i{display:block;height:100%;background:var(--leaf);transition:width 1s linear}
+
+/* categories + dishes */
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;scrollbar-width:none}
+.cat{flex:none;padding:10px 18px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-weight:800}
+.cat[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.dish{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.dish .pic{aspect-ratio:5/4;border-radius:16px;display:grid;place-items:center;overflow:hidden;position:relative}
+.dish .pic svg{width:78%;height:auto;max-height:100%}
+.dish h3{font-size:19px}
+.dish p{margin:0;color:var(--muted);font-size:13.5px}
+.meta{display:flex;gap:10px;font-size:12.5px;color:var(--muted);font-weight:600}
+.dish .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px}
+.price{font-family:var(--f-display);font-weight:800;font-size:19px}
+.price small{font-family:var(--f-body);font-weight:600;color:var(--muted);font-size:12px}
+.acts{display:flex;gap:6px}
+.ibtn{width:40px;height:40px;border-radius:12px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:800;font-size:20px}
+.ibtn.alt{background:var(--sunk);color:var(--ink)}
+.ibtn svg{width:20px;height:20px}
+.tag{position:absolute;top:8px;left:8px;background:var(--gold);color:#2b2100;font-weight:800;font-size:11px;padding:3px 9px;border-radius:99px;letter-spacing:.03em;text-transform:uppercase}
+
+/* svg dish animation */
+.bob{animation:bob 3.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-1.2deg)}}
+.spin{animation:spin 24s linear infinite;transform-origin:60px 50px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.steam path{stroke-dasharray:6 8;animation:steam 2.4s linear infinite;opacity:.55}
+.steam path:nth-child(2){animation-delay:-.8s}.steam path:nth-child(3){animation-delay:-1.6s}
+@keyframes steam{to{stroke-dashoffset:-56}}
+.bubble{animation:rise 2.6s ease-in infinite;opacity:0}
+.bubble:nth-child(2){animation-delay:-.9s}.bubble:nth-child(3){animation-delay:-1.7s}
+@keyframes rise{0%{transform:translateY(8px);opacity:0}30%{opacity:.8}100%{transform:translateY(-18px);opacity:0}}
+
+/* sheets/modals */
+.scrim{position:fixed;inset:0;z-index:80;background:rgba(8,14,11,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));animation:up .28s cubic-bezier(.2,.9,.3,1)}
+@media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:26px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h2{font-size:26px;margin-bottom:4px}
+.sheet .x{float:right;width:36px;height:36px;border-radius:50%;background:var(--sunk);font-size:18px}
+.opt{margin-top:16px}
+.opt>label,.opt>.lbl{display:block;font-weight:800;margin-bottom:8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:9px 14px;border-radius:12px;background:var(--surface);border:1.5px solid var(--line);font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.qty{display:inline-flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px}
+.qty button{width:32px;height:32px;border-radius:9px;background:var(--sunk);font-weight:800}
+.qty span{min-width:20px;text-align:center;font-weight:800}
+textarea,select,input[type=text],input[type=number]{width:100%;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit}
+.cartline{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.cartline b{display:block}.cartline small{color:var(--muted)}
+.total{display:flex;justify-content:space-between;font-family:var(--f-display);font-size:24px;font-weight:800;margin:16px 0}
+.cartbar{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:54;max-width:640px;margin:0 auto;
+  display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-radius:18px;background:var(--brand);color:var(--brand-ink);font-weight:800;box-shadow:var(--shadow)}
+@media(min-width:820px){.cartbar{bottom:24px}}
+
+/* builder */
+.build{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:start}
+@media(max-width:800px){.build{grid-template-columns:1fr}}
+.stagebox{position:sticky;top:calc(70px + env(safe-area-inset-top,0px));background:radial-gradient(120% 90% at 50% 20%,color-mix(in srgb,var(--gold) 38%,var(--surface)),var(--surface) 70%);border:1px solid var(--line);border-radius:28px;overflow:hidden}
+@media(max-width:800px){.stagebox{position:relative;top:0}}
+#stage{height:min(62vh,520px);min-height:340px;touch-action:pan-y;cursor:grab;position:relative}
+#stage canvas{display:block;width:100%;height:100%}
+.stage-hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:12px;font-weight:700;color:var(--muted);pointer-events:none}
+.stage-sum{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 18px;background:var(--surface);border-top:1px solid var(--line);font-weight:700}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.panel h2{font-size:28px}
+.sw{display:inline-flex;align-items:center;gap:8px}
+.sw i{width:14px;height:14px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 20%,transparent)}
+input[type=range]{width:100%;accent-color:var(--brand)}
+.ticks{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted)}
+
+/* tracking */
+.orders{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.ord{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.ord header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ord h3{font-size:22px}
+.state-art{height:150px;border-radius:18px;background:var(--sunk);display:grid;place-items:center;overflow:hidden}
+.state-art svg{height:130px;width:auto}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.steps li{position:relative;text-align:center;font-size:11.5px;font-weight:700;color:var(--muted);padding-top:26px}
+.steps li i{position:absolute;top:0;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--sunk);border:2px solid var(--line);z-index:1}
+.steps li::before{content:"";position:absolute;top:9px;left:-50%;width:100%;height:3px;background:var(--line)}
+.steps li:first-child::before{display:none}
+.steps li.done,.steps li.now{color:var(--ink)}
+.steps li.done i{background:var(--leaf);border-color:var(--leaf)}
+.steps li.done::before,.steps li.now::before{background:var(--leaf)}
+.steps li.now i{background:var(--gold);border-color:var(--gold);animation:pulse2 1.4s infinite}
+@keyframes pulse2{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 70%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+.eta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800}
+.eta .bar{flex:1;height:10px;background:var(--sunk);border-radius:6px;overflow:hidden}
+.eta .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--brand));border-radius:6px;transition:width 1s linear}
+.lines{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px}
+.lines li{display:flex;gap:8px}.lines small{display:block;color:var(--muted)}
+.empty{padding:40px 20px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:24px}
+.empty h3{color:var(--ink);margin-bottom:6px;font-size:22px}
+
+/* staff */
+.kan{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+@media(max-width:860px){.kan{grid-template-columns:1fr}}
+.col{background:var(--sunk);border-radius:22px;padding:12px;display:grid;gap:10px;min-width:0}
+.col>h3{font-size:17px;display:flex;justify-content:space-between}
+.tk{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px}
+.tk header{display:flex;justify-content:space-between;font-weight:800}
+.sample{font-size:11px;font-weight:800;background:var(--warn-soft);padding:2px 8px;border-radius:99px;margin-left:6px}
+.qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.qrc{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px;text-align:center;display:grid;gap:8px;justify-items:center}
+.qrc .qr{background:#fff;padding:8px;border-radius:10px;line-height:0}
+.qrc b{font-family:var(--f-display);font-size:22px}
+.subtabs{display:flex;gap:8px;margin-bottom:14px}
+.note{background:var(--warn-soft);border-radius:14px;padding:10px 14px;font-size:13.5px;margin-bottom:14px}
+.sect-h{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:6px 0 14px;flex-wrap:wrap}
+.sect-h h2{font-size:clamp(26px,4vw,36px)}
+.sect-h p{margin:4px 0 0;color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom,0px));z-index:90;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;box-shadow:var(--shadow);max-width:90vw;animation:up .25s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="logo">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="var(--brand)"/><path d="M10 22c0-8 6-13 14-13s14 5 14 13v4c0 2-1 3-3 3h-3l-1 8c0 2-2 3-4 3s-3-1-3-3v-5h-6v5c0 2-1 3-3 3s-4-1-4-3l-1-8h-3c-1 0-2-1-2-3z" fill="#fff" opacity=".96"/><circle cx="19" cy="21" r="1.8" fill="#14211C"/><circle cx="29" cy="21" r="1.8" fill="#14211C"/><path d="M24 24c-3 0-5 2-5 5 0 4 2 6 3 6s1-1 1-3v-3" fill="none" stroke="#14211C" stroke-width="2" stroke-linecap="round"/></svg>
+      Fil Food
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Bo'limlar"></nav>
+    <div class="chips">
+      <span class="chip table" id="tableChip"></span>
+      <span class="chip" id="modeChip"><i class="dot"></i><span>Demo</span></span>
+    </div>
+  </div>
+
+  <main>
+    <section id="v-menu"></section>
+    <section id="v-build" hidden>
+      <div class="sect-h"><div><h2>O'zingiz yig'ing</h2><p>Sous ko'proqmi, piyozsizmi, qo'shimcha pishloqmi. Burger, lavash, pitsa, salat yoki ichimlikni 3D'da ko'rib turib tanlang.</p></div></div><div class="cats" id="btabs" role="group" aria-label="Nimani yig'amiz"></div>
+      <div class="build">
+        <div class="stagebox">
+          <div id="stage"><div class="stage-hint">Aylantirish uchun suring</div></div>
+          <div class="stage-sum num" id="bsum"></div>
+        </div>
+        <div class="panel" id="bpanel"></div>
+      </div>
+    </section>
+    <section id="v-track" hidden></section>
+    <section id="v-staff" hidden></section>
+  </main>
+</div>
+
+<nav class="bnav" id="bnav" aria-label="Bo'limlar"></nav>
+<div id="cartbar"></div>
+<div id="layer"></div>
+<div id="toastbox"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>Math.round(n).toLocaleString('ru-RU').replace(/ /g,' ');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- menu data ---------- */
+const CATS=[['lavash','Lavash'],['burger','Burger'],['pizza','Pitsa'],['fast','Fastfud'],['salad','Salatlar'],['drink','Ichimliklar'],['dessert','Shirinliklar']];
+const MENU=[
+ {id:'l1',cat:'fast',g:'lavash',name:'Sirli tandir lavash',desc:'Tandirda pishgan lavash, maxsus sir sousi, mol go\'shti, yangi sabzavot.',price:38000,min:10,kcal:640,art:'wrap',tint:'#F6E1B5',hit:1},
+ {id:'l2',cat:'fast',g:'lavash',name:'Achchiq tandir lavash',desc:'Tandir lavash, achchiq adjika, jalapeno, go\'sht.',price:38000,min:10,kcal:620,art:'wrap',tint:'#FFC9B8'},
+ {id:'l3',cat:'fast',g:'lavash',name:'Tandir lavash klassik',desc:'Tandirda pishgan non, go\'sht, pomidor, bodring, sarimsoqli sous.',price:34000,min:9,kcal:580,art:'wrap',tint:'#F2D9A4'},
+ {id:'l4',cat:'fast',g:'lavash',name:'Tovuqli lavash',desc:'Grill tovuq, yangi sabzavot, sarimsoqli sous.',price:32000,min:8,kcal:540,art:'wrap',tint:'#F6E1B5'},
+ {id:'l5',cat:'fast',g:'lavash',name:'Mol go\'shtli lavash',desc:'Shirali mol go\'shti, piyoz, ketchup va mayonez.',price:38000,min:9,kcal:660,art:'wrap',tint:'#EBCFA0'},
+ {id:'l6',cat:'fast',g:'lavash',name:'Pishloqli lavash',desc:'Eritilgan pishloq, tovuq, ko\'katlar.',price:33000,min:8,kcal:600,art:'wrap',tint:'#FFE6A8'},
+ {id:'b1',cat:'fast',g:'burger',name:'Fil Burger',desc:'Mol go\'shti kotleti, pishloq, pomidor, maxsus sous.',price:42000,min:10,kcal:620,art:'burger',tint:'#FFD9A8',hit:1},
+ {id:'b2',cat:'fast',g:'burger',name:'Double Fil',desc:'Ikki kotlet, ikki qavat pishloq, karamellangan piyoz.',price:58000,min:12,kcal:880,art:'burger2',tint:'#FFC9B8'},
+ {id:'b3',cat:'fast',g:'burger',name:'BBQ burger',desc:'Mol go\'shti, bekon, qovurilgan piyoz, tutunli barbekyu sous.',price:48000,min:11,kcal:760,art:'burger',tint:'#E8CDB8'},
+ {id:'b4',cat:'fast',g:'burger',name:'Chizburger',desc:'Kotlet, ikki xil pishloq, tuzlangan bodring.',price:40000,min:10,kcal:650,art:'burger',tint:'#FFE2A0'},
+ {id:'b5',cat:'fast',g:'burger',name:'Tovuqli burger',desc:'Qarsildoq tovuq filesi, salat, mayonez.',price:38000,min:9,kcal:580,art:'burger',tint:'#F6E1B5'},
+ {id:'p1',cat:'fast',g:'pizza',name:'Pitsa Margarita',desc:'Mozzarella, pomidor sousi, yangi rayhon.',price:65000,min:15,kcal:780,art:'pizza',tint:'#FFE2A0'},
+ {id:'p2',cat:'fast',g:'pizza',name:'Pepperoni',desc:'Achchiq pepperoni, mozzarella, pomidor sousi.',price:72000,min:15,kcal:880,art:'pizza',tint:'#FFC9B8',hit:1},
+ {id:'p3',cat:'fast',g:'pizza',name:'To\'rt pishloq',desc:'Mozzarella, parmezan, dor blyu, cheddar.',price:78000,min:15,kcal:910,art:'pizza',tint:'#FFF0B8'},
+ {id:'p4',cat:'fast',g:'pizza',name:'Mol go\'shtli pitsa',desc:'Mol go\'shti, qo\'ziqorin, piyoz, pishloq.',price:75000,min:16,kcal:900,art:'pizza',tint:'#E8CDB8'},
+ {id:'p5',cat:'fast',g:'pizza',name:'BBQ tovuqli pitsa',desc:'Tovuq, barbekyu sous, qizil piyoz, makkajo\'xori.',price:74000,min:16,kcal:860,art:'pizza',tint:'#F3D3A8'},
+ {id:'p6',cat:'fast',g:'pizza',name:'Sabzavotli pitsa',desc:'Qalampir, zaytun, qo\'ziqorin, pomidor.',price:62000,min:15,kcal:700,art:'pizza',tint:'#D6F0D0'},
+ {id:'f5',cat:'fast',g:'fast',name:'Kartoshka fri',desc:'Qarsildoq, dengiz tuzi bilan.',price:18000,min:6,kcal:410,art:'fries',tint:'#FFE79A'},
+ {id:'f6',cat:'fast',g:'fast',name:'Hot-dog',desc:'Mol go\'shti sosiska, xantal va ketchup.',price:22000,min:6,kcal:450,art:'hotdog',tint:'#FFD0C0'},
+ {id:'f7',cat:'fast',g:'fast',name:'Naggets',desc:'Tovuq naggetsi, 9 dona, sous bilan.',price:28000,min:7,kcal:470,art:'fries',tint:'#FFD9A8'},
+ {id:'s1',cat:'salad',g:'salad',name:'Sezar',desc:'Tovuq, parmezan, kruton, sezar sousi.',price:38000,min:7,kcal:360,art:'salad',tint:'#CDEFC4'},
+ {id:'s5',cat:'salad',g:'salad',name:'Kapris',desc:'Kapriz salati: mozzarella, pomidor, rayhon, zaytun moyi.',price:36000,min:5,kcal:320,art:'salad',tint:'#FFD3C9',hit:1},
+ {id:'s2',cat:'salad',g:'salad',name:'Yunon salati',desc:'Feta, zaytun, bodring, pomidor.',price:34000,min:5,kcal:290,art:'salad',tint:'#D6F0D0'},
+ {id:'s3',cat:'salad',g:'salad',name:'Achichuk',desc:'Pomidor, piyoz, achchiq qalampir.',price:15000,min:3,kcal:90,art:'salad',tint:'#FFD3C9'},
+ {id:'s4',cat:'salad',g:'salad',name:'Olivye',desc:'Uyda tayyorlangan, mayonezli.',price:25000,min:4,kcal:310,art:'salad',tint:'#EDEFC4'},
+ {id:'d1',cat:'drink',g:'drink',name:'Kola 0.5 l',desc:'Muzdek, limon bilan.',price:10000,min:1,kcal:210,art:'cup',tint:'#FFC6BC',liq:'#4a1d12'},
+ {id:'d6',cat:'drink',g:'drink',name:'Fanta 0.5 l',desc:'Apelsinli, muzdek.',price:10000,min:1,kcal:190,art:'cup',tint:'#FFE0B0',liq:'#f28c1b'},
+ {id:'d7',cat:'drink',g:'drink',name:'Pepsi 0.5 l',desc:'Muzdek, limon bilan.',price:10000,min:1,kcal:210,art:'cup',tint:'#C9D6F2',liq:'#1d2a4a'},
+ {id:'d8',cat:'drink',g:'drink',name:'Milliy kola 0.5 l',desc:'O\'zbekiston ishlab chiqarishi.',price:9000,min:1,kcal:200,art:'cup',tint:'#EBCFB8',liq:'#5a2a14'},
+ {id:'d9',cat:'drink',g:'drink',name:'Mohito',desc:'Yalpiz, laym, gazli suv, maydalangan muz.',price:22000,min:3,kcal:110,art:'cup',tint:'#D6F0D0',liq:'#9bd45a'},
+ {id:'d10',cat:'drink',g:'drink',name:'Qora choy',desc:'Choynakda, limon va shakar alohida.',price:6000,min:3,kcal:0,art:'cup',tint:'#EBCFB8',liq:'#7a3b12'},
+ {id:'d2',cat:'drink',g:'drink',name:'Limonli choy',desc:'Qora choy, limon, asal.',price:12000,min:3,kcal:80,art:'cup',tint:'#FFE3A6',liq:'#d98a1c'},
+ {id:'d3',cat:'drink',g:'drink',name:'Mors',desc:'Uy sharoitida, qizil rezavorlardan.',price:14000,min:1,kcal:120,art:'cup',tint:'#F3C6E0',liq:'#a3224f'},
+ {id:'d4',cat:'drink',g:'drink',name:'Banan milkshake',desc:'Muzqaymoq, banan, sut.',price:28000,min:4,kcal:380,art:'cup',tint:'#FFF0B8',liq:'#f3dc8a'},
+ {id:'d5',cat:'drink',g:'drink',name:'Ko\'k choy',desc:'Choynakda, 4 kishilik.',price:8000,min:3,kcal:0,art:'cup',tint:'#CDEFC4',liq:'#8fb34a'},
+ {id:'c1',cat:'drink',g:'drink',name:'Espresso',desc:'Kuchli, 30 ml.',price:14000,min:2,kcal:5,art:'cup',tint:'#E4D0C0',liq:'#3b1f12'},
+ {id:'c2',cat:'drink',g:'drink',name:'Amerikano',desc:'Espresso va issiq suv.',price:18000,min:2,kcal:10,art:'cup',tint:'#E4D0C0',liq:'#4a2a18'},
+ {id:'c3',cat:'drink',g:'drink',name:'Kapuchino',desc:'Espresso, ko\'pikli sut.',price:24000,min:3,kcal:120,art:'cup',tint:'#EFE0D0',liq:'#b98a63'},
+ {id:'c4',cat:'drink',g:'drink',name:'Latte',desc:'Espresso va ko\'p sut, yumshoq ta\'m.',price:24000,min:3,kcal:150,art:'cup',tint:'#F2E6D8',liq:'#c9a27c'},
+ {id:'t1',cat:'dessert',g:'dessert',name:'Cheesecake',desc:'Nyu-York uslubida, rezavor sousi bilan.',price:30000,min:2,kcal:420,art:'cake',tint:'#F9D6E2'},
+ {id:'t2',cat:'dessert',g:'dessert',name:'Shokoladli fondan',desc:'Ichi issiq, yonida muzqaymoq.',price:34000,min:9,kcal:480,art:'cake',tint:'#E8CDB8',dark:1}
+];
+const SCHEMA={
+ fast:[{k:'sous',l:'Sous',c:['Sousiz','Oz','Me\'yorida','Ko\'p'],d:2},{k:'ach',l:'Achchiqlik',c:['Achchiq emas','O\'rtacha','Kuchli'],d:0},
+       {k:'pish',l:'Qo\'shimcha pishloq',t:1,p:5000},{k:'piy',l:'Piyozsiz',t:1}],
+ salad:[{k:'sous',l:'Sous',c:['Sousiz','Oz','Me\'yorida','Ko\'p'],d:2},{k:'tov',l:'Qo\'shimcha tovuq',t:1,p:12000},{k:'kr',l:'Krakersiz',t:1}],
+ drink:[{k:'muz',l:'Muz',c:['Muzsiz','Oz','Ko\'p'],d:1},{k:'shak',l:'Shakar',c:['Shakarsiz','Oz','Me\'yorida'],d:2}],
+ dessert:[{k:'sous',l:'Karamel / shokolad sousi',c:['Sousiz','Me\'yorida','Ko\'p'],d:1}]
+};
+const STEPS=['Qabul qilindi','Tayyorlanmoqda','Tayyor','Stolga olib borildi'];
+
+/* ---------- dish illustrations ---------- */
+function steam(x,y){return `<g class="steam" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="color:#fff"><path d="M${x} ${y}c-4-5 4-8 0-14"/><path d="M${x+9} ${y+2}c-4-5 4-8 0-14"/><path d="M${x+18} ${y}c-4-5 4-8 0-14"/></g>`}
+function art(it){
+ const a=it.art;let g='';
+ if(a==='burger'||a==='burger2'){
+  g=`<g class="bob"><path d="M18 46c0-18 18-28 42-28s42 10 42 28z" fill="#E09A3F"/><g fill="#F7E7B6"><ellipse cx="42" cy="30" rx="3" ry="1.6"/><ellipse cx="60" cy="25" rx="3" ry="1.6"/><ellipse cx="78" cy="30" rx="3" ry="1.6"/><ellipse cx="68" cy="37" rx="3" ry="1.6"/><ellipse cx="50" cy="38" rx="3" ry="1.6"/></g>
+  <path d="M16 50c6 5 10-1 16 3s10-3 16 2 10-3 16 2 10-3 16 1 10-3 16-1l-6-4H22z" fill="#5FB544"/>
+  <path d="M20 54h80l-6 8H26z" fill="#FFC83D"/><path d="M22 54l10 9 10-9z" fill="#FFC83D"/>
+  <rect x="18" y="62" width="84" height="11" rx="5.5" fill="#5A2F1D"/>${a==='burger2'?'<rect x="18" y="72" width="84" height="10" rx="5" fill="#6e3a24"/><path d="M20 72h80l-4 5H24z" fill="#FFC83D"/>':''}
+  <path d="M18 ${a==='burger2'?82:73}h84c0 9-8 13-42 13s-42-4-42-13z" fill="#D18A35"/></g>`;
+ }else if(a==='pizza'){
+  g=`<g class="spin"><circle cx="60" cy="50" r="40" fill="#E4A752"/><circle cx="60" cy="50" r="34" fill="#D63C2A"/><circle cx="60" cy="50" r="31" fill="#FFD76A" opacity=".92"/><g fill="#B22B20"><circle cx="46" cy="38" r="6"/><circle cx="72" cy="42" r="6"/><circle cx="58" cy="62" r="6"/><circle cx="80" cy="62" r="5"/><circle cx="40" cy="60" r="5"/></g><g fill="#2E8B4A"><ellipse cx="60" cy="44" rx="4" ry="2.4"/><ellipse cx="52" cy="52" rx="4" ry="2.4"/><ellipse cx="70" cy="54" rx="4" ry="2.4"/></g></g>${steam(46,16)}`;
+ }else if(a==='wrap'){
+  g=`<g class="bob"><g transform="rotate(-18 60 50)"><rect x="22" y="32" width="76" height="34" rx="17" fill="#F2D49B"/><rect x="22" y="32" width="76" height="34" rx="17" fill="none" stroke="#D9B26A" stroke-width="2"/><ellipse cx="98" cy="49" rx="10" ry="17" fill="#EBC47E"/><circle cx="96" cy="44" r="5" fill="#5FB544"/><circle cx="98" cy="53" r="4" fill="#E23B26"/><circle cx="94" cy="55" r="3.4" fill="#fff"/><path d="M22 52h30v14H39a17 17 0 0 1-17-14z" fill="#C9C9CE"/></g></g>${steam(44,20)}`;
+ }else if(a==='fries'){
+  g=`<g class="bob"><g fill="#FFD14A" stroke="#E5AA17" stroke-width="1"><rect x="34" y="14" width="9" height="48" rx="2" transform="rotate(-12 38 40)"/><rect x="44" y="8" width="9" height="52" rx="2" transform="rotate(-4 48 40)"/><rect x="55" y="10" width="9" height="52" rx="2"/><rect x="66" y="8" width="9" height="52" rx="2" transform="rotate(6 70 40)"/><rect x="76" y="14" width="9" height="48" rx="2" transform="rotate(14 80 40)"/></g><path d="M30 46h60l-6 44H36z" fill="#E23B26"/><path d="M36 60h48l-1 8H37z" fill="#fff" opacity=".9"/></g>`;
+ }else if(a==='hotdog'){
+  g=`<g class="bob"><rect x="14" y="44" width="92" height="30" rx="15" fill="#E09A3F"/><rect x="10" y="38" width="100" height="16" rx="8" fill="#D63C2A"/><path d="M18 46c6-4 10 4 16 0s10 4 16 0 10 4 16 0 10 4 16 0 10 4 16 0" fill="none" stroke="#FFD14A" stroke-width="4" stroke-linecap="round"/><rect x="14" y="56" width="92" height="22" rx="11" fill="#E8A950"/></g>${steam(42,30)}`;
+ }else if(a==='salad'){
+  g=`<g class="bob"><g><circle cx="38" cy="44" r="13" fill="#5FB544"/><circle cx="56" cy="36" r="15" fill="#7ACB5B"/><circle cx="76" cy="42" r="14" fill="#4FA23B"/><circle cx="64" cy="48" r="12" fill="#8BD46A"/><circle cx="46" cy="40" r="7" fill="#E23B26"/><circle cx="80" cy="36" r="6" fill="#E23B26"/><circle cx="62" cy="30" r="5" fill="#FFD14A"/><ellipse cx="52" cy="50" rx="8" ry="4" fill="#F2F6E2"/></g><path d="M14 52h92c0 24-18 36-46 36S14 76 14 52z" fill="#fff" stroke="#D8DDD3" stroke-width="2"/></g>`;
+ }else if(a==='cup'){
+  const l=it.liq||'#d98a1c';
+  g=`<g class="bob"><path d="M64 6l10 -2 6 50" stroke="#E23B26" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M34 26h52l-6 64H40z" fill="#fff" opacity=".85" stroke="#C8D2CC" stroke-width="2"/><path d="M37 42h46l-4 46H41z" fill="${l}"/><rect x="30" y="20" width="60" height="9" rx="4.5" fill="#E23B26"/><g fill="#fff" opacity=".7"><circle class="bubble" cx="52" cy="74" r="3"/><circle class="bubble" cx="66" cy="78" r="2.6"/><circle class="bubble" cx="74" cy="70" r="2.2"/></g><rect x="46" y="50" width="12" height="12" rx="3" fill="#fff" opacity=".35"/></g>`;
+ }else if(a==='cake'){
+  const d=it.dark;
+  g=`<g class="bob"><path d="M16 72L100 54l4 22-86 10z" fill="${d?'#5A2F1D':'#F7E2B0'}"/><path d="M16 72L100 54v-12L20 56z" fill="${d?'#7a4128':'#FFF1C9'}"/><path d="M16 56L100 42l-6-12L22 44z" fill="${d?'#3b1c10':'#FBD7E3'}"/><circle cx="60" cy="38" r="7" fill="#C0213B"/><path d="M60 31c0-5 4-7 6-7" stroke="#2E8B4A" stroke-width="2" fill="none"/></g>${d?steam(40,24):''}`;
+ }
+ return `<svg viewBox="0 0 120 100" role="img" aria-label="${esc(it.name)}">${g}</svg>`;
+}
+
+/* ---------- state ---------- */
+const BD_OK=['burger','lavash','pizza','salad','drink'];
+const DRINKID={d1:'kola',d6:'fanta',d7:'pepsi',d8:'milliy',d9:'mohito',d10:'qora',d2:'limonli',d3:'mors',d4:'milkshake',d5:'kok',c1:'espresso',c2:'amerikano',c3:'kapuchino',c4:'latte'};
+let view='menu',cat='lavash',cart=[],orders=[],mine=[],live=false,canStaff=true,sub='kitchen',tableCount=12,qrBase='';
+let table=7;
+try{const m=(location.hash||'').match(/^#stol-(\d{1,2})$/);if(m)table=+m[1]}catch(e){}
+try{mine=JSON.parse(localStorage.getItem('ff-mine')||'[]')}catch(e){mine=[]}
+let db=null,unsub=null,loadTimer=null;
+const known={};
+
+function saveMine(){try{localStorage.setItem('ff-mine',JSON.stringify(mine.slice(-30)))}catch(e){}}
+function toast(t){const b=$('#toastbox');b.innerHTML=`<div class="toast" role="status">${esc(t)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>b.innerHTML='',3600)}
+function prepSec(o){return o.demo?Math.min(45,o.prepMin*5):o.prepMin*60}
+function myOrders(){return orders.filter(o=>mine.includes(o.id)||(o.table===table&&Date.now()-o.tNew<3*3600e3&&o.status<3&&!o.sample)).sort((a,b)=>b.tNew-a.tNew)}
+function activeMine(){return myOrders().filter(o=>o.status<3)}
+function mmss(ms){ms=Math.max(0,Math.round(ms/1000));return String(Math.floor(ms/60)).padStart(2,'0')+':'+String(ms%60).padStart(2,'0')}
+
+/* ---------- chrome ---------- */
+const ICONS={
+ menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+ build:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5L12 12l8-4.5M12 12v9"/></svg>',
+ track:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ staff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14a5 5 0 1 1 3-9 4 4 0 0 1 6 0 5 5 0 1 1 3 9v6H6z"/></svg>'
+};
+const NAV=[['menu','Menyu'],['build','Konstruktor'],['track','Buyurtmalar'],['staff','Oshxona']];
+function renderChrome(){
+ const n=activeMine().length;
+ const tb=(k,l,ic)=>`<button class="tab" role="tab" aria-selected="${view===k}" data-go="${k}">${ic?ICONS[k]:''}<span>${l}</span>${k==='track'&&n?`<b class="badge">${n}</b>`:''}</button>`;
+ $('#tabs').innerHTML=NAV.map(([k,l])=>tb(k,l,0)).join('');
+ $('#bnav').innerHTML=NAV.map(([k,l])=>tb(k,l,1)).join('');
+ $('#tableChip').textContent='Stol '+table;
+ const mc=$('#modeChip');mc.className='chip'+(live?' live':'');
+ mc.querySelector('span').textContent=live?'Jonli':'Demo rejim';
+ const cnt=cart.reduce((s,i)=>s+i.qty,0),sum=cart.reduce((s,i)=>s+i.qty*i.price,0);
+ $('#cartbar').innerHTML=cnt?`<button class="cartbar" data-act="cart"><span>Savat · ${cnt} ta</span><span class="num">${money(sum)} so'm</span></button>`:'';
+}
+function go(v){
+ view=v;
+ for(const k of ['menu','build','track','staff'])$('#v-'+k).hidden=k!==v;
+ renderChrome();render();
+ if(v==='build')startBuilder();else stopBuilder();
+ window.scrollTo({top:0,behavior:'auto'});
+}
+function render(){
+ if(view==='menu')renderMenu();
+ if(view==='track')renderTrack();
+ if(view==='staff')renderStaff();
+}
+
+/* ---------- menu ---------- */
+function renderMenu(){
+ const act=activeMine()[0];
+ const items=MENU.filter(i=>i.g===cat);
+ let banner='';
+ if(act){
+  const o=act;banner=`<button class="banner" data-go="track"><div><b>Buyurtma #${o.no}: ${STEPS[o.status]}</b><br><span class="num" data-eta="${o.id}"></span></div><div class="bar"><i data-bar="${o.id}" style="width:${pct(o)}%"></i></div></button>`;
+ }
+ $('#v-menu').innerHTML=`
+ <div class="hero">
+  <div><h1>Stolingizdan turmay <em>buyurtma</em> bering</h1>
+  <p>Hamma taom shu yerda. Sousni o'zingizga qarab sozlang, burgerni 3D'da yig'ing, tayyorlanish jarayonini jonli kuzating.</p>
+  <div class="cta"><button class="btn" data-go="build">Taomni 3D'da yig'aman</button><button class="btn ghost" data-go="track">Buyurtmam qayerda?</button></div></div>
+  <div class="hero-art">${art({art:'burger',name:'Burger'})}</div>
+ </div>
+ ${banner}
+ <div class="cats" role="group" aria-label="Kategoriyalar">${CATS.map(([k,l])=>`<button class="cat" aria-pressed="${cat===k}" data-cat="${k}">${l}</button>`).join('')}</div>
+ <div class="grid">${items.map(i=>`
+  <article class="dish">
+   <div class="pic" style="background:${i.tint}">${i.hit?'<span class="tag">Mashhur</span>':''}${art(i)}</div>
+   <h3>${esc(i.name)}</h3><p>${esc(i.desc)}</p>
+   <div class="meta num"><span>${i.min} daq</span><span>${i.kcal} kkal</span></div>
+   ${BD_OK.includes(i.g)?`<button class="btn small dark" data-build="${i.g}" data-pre="${i.id}">3D'da o'zim yig'aman</button>`:''}
+   <div class="row"><div class="price num">${money(i.price)} <small>so'm</small></div>
+    <div class="acts"><button class="ibtn alt" data-opt="${i.id}" aria-label="${esc(i.name)} sozlash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+    <button class="ibtn" data-add="${i.id}" aria-label="${esc(i.name)} savatga">+</button></div></div>
+  </article>`).join('')}</div>`;
+}
+
+/* ---------- dish options modal ---------- */
+function optSummary(it,v){
+ const out=[];
+ for(const f of SCHEMA[it.cat]){
+  if(f.t){ if(v[f.k]) out.push(f.l) }
+  else if(v[f.k]!==f.d) out.push(f.l+': '+f.c[v[f.k]]);
+ }
+ return out.join(', ');
+}
+function optPrice(it,v){return SCHEMA[it.cat].reduce((s,f)=>s+(f.t&&v[f.k]?f.p||0:0),0)}
+function defaults(it){const v={};for(const f of SCHEMA[it.cat])v[f.k]=f.t?0:f.d;return v}
+function openOpts(id){
+ const it=MENU.find(i=>i.id===id);let v=defaults(it),q=1;
+ const draw=()=>{
+  const ex=optPrice(it,v);
+  $('#layer').innerHTML=`<div class="scrim" data-close><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(it.name)}">
+   <button class="x" data-close aria-label="Yopish">✕</button>
+   <h2>${esc(it.name)}</h2><p style="margin:0;color:var(--muted)">O'zingizga qarab sozlang, oshpaz aynan shunday tayyorlaydi.</p>
+   ${SCHEMA[it.cat].map(f=>f.t?`<div class="opt"><div class="seg"><button aria-pressed="${!!v[f.k]}" data-o="${f.k}" data-v="${v[f.k]?0:1}">${f.l}${f.p?` · +${money(f.p)}`:''}</button></div></div>`
+    :`<div class="opt"><div class="lbl">${f.l}</div><div class="seg">${f.c.map((c,i)=>`<button aria-pressed="${v[f.k]===i}" data-o="${f.k}" data-v="${i}">${c}</button>`).join('')}</div></div>`).join('')}
+   <div class="opt"><div class="lbl">Soni</div><div class="qty"><button data-q="-1" aria-label="Kamaytirish">−</button><span class="num">${q}</span><button data-q="1" aria-label="Ko'paytirish">+</button></div></div>
+   <div class="total num"><span>Jami</span><span>${money((it.price+ex)*q)} so'm</span></div>
+   <button class="btn" style="width:100%" data-confirm>Savatga qo'shish</button></div></div>`;
+ };
+ draw();
+ optsCtx={click(e){
+  const o=e.target.closest('[data-o]'),qb=e.target.closest('[data-q]');
+  if(o){v[o.dataset.o]=+o.dataset.v;draw();return true}
+  if(qb){q=Math.max(1,Math.min(20,q+ +qb.dataset.q));draw();return true}
+  if(e.target.closest('[data-confirm]')){addToCart({id:it.id,name:it.name,price:it.price+optPrice(it,v),sum:optSummary(it,v),min:it.min,key:it.id+JSON.stringify(v)},q);closeLayer();toast(it.name+' savatga qo\'shildi');return true}
+  return false}};
+}
+let optsCtx=null;
+function closeLayer(){$('#layer').innerHTML='';optsCtx=null}
+function addToCart(item,q){
+ const ex=cart.find(c=>c.key===item.key);
+ if(ex)ex.qty+=q;else cart.push({...item,qty:q});
+ renderChrome();
+}
+
+/* ---------- cart sheet ---------- */
+function openCart(){
+ const draw=()=>{
+  const sum=cart.reduce((s,i)=>s+i.qty*i.price,0);
+  $('#layer').innerHTML=`<div class="scrim" data-close><div class="sheet" role="dialog" aria-modal="true" aria-label="Savat">
+   <button class="x" data-close aria-label="Yopish">✕</button><h2>Savat</h2>
+   ${cart.length?cart.map((c,i)=>`<div class="cartline"><div><b>${esc(c.name)}</b><small>${esc(c.sum||'Standart')}</small><small class="num">${money(c.price)} so'm</small></div>
+     <div class="qty"><button data-ci="${i}" data-d="-1" aria-label="Kamaytirish">−</button><span class="num">${c.qty}</span><button data-ci="${i}" data-d="1" aria-label="Ko'paytirish">+</button></div></div>`).join('')
+   :'<div class="empty"><h3>Savat bo\'sh</h3>Menyudan taom tanlang.</div>'}
+   ${cart.length?`<div class="opt"><label for="tsel">Stol raqami</label><select id="tsel">${Array.from({length:24},(_,i)=>`<option value="${i+1}"${i+1===table?' selected':''}>Stol ${i+1}</option>`).join('')}</select></div>
+   <div class="opt"><label for="note">Oshpazga izoh</label><textarea id="note" rows="2" placeholder="Masalan: yong'oqsiz, mayda to'g'rang"></textarea></div>
+   <div class="total num"><span>Jami</span><span>${money(sum)} so'm</span></div>
+   <button class="btn" style="width:100%" data-place>Buyurtma berish</button>
+   <p style="color:var(--muted);font-size:13px;margin:10px 0 0">To'lov taom yetkazilgach stolda qabul qilinadi.</p>`:''}
+  </div></div>`;
+ };
+ draw();
+ optsCtx={click(e){
+  const b=e.target.closest('[data-ci]');
+  if(b){const i=+b.dataset.ci;cart[i].qty+=+b.dataset.d;if(cart[i].qty<1)cart.splice(i,1);renderChrome();draw();return true}
+  if(e.target.closest('[data-place]')){placeOrder();return true}
+  return false},
+  change(e){if(e.target.id==='tsel'){table=+e.target.value;try{location.hash='stol-'+table}catch(_){}renderChrome()}}};
+}
+async function placeOrder(){
+ if(!cart.length)return;
+ const note=($('#note')||{}).value||'';
+ const items=cart.map(c=>({name:c.name,qty:c.qty,price:c.price,sum:c.sum||''}));
+ const total=cart.reduce((s,i)=>s+i.qty*i.price,0);
+ const qtyAll=cart.reduce((s,i)=>s+i.qty,0);
+ const prepMin=Math.max(...cart.map(c=>c.min))+Math.floor(qtyAll/4);
+ const id='o'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+ const o={no:100+Math.floor(Math.random()*900),table,items,total,status:0,tNew:Date.now(),tCook:0,tReady:0,tServed:0,prepMin,note:note.slice(0,200),demo:!live};
+ if(live){
+  try{await db.doc('orders/'+id).set(o)}catch(e){toast('Buyurtma yuborilmadi. Qayta urinib ko\'ring.');return}
+ }else{orders.unshift({id,...o,auto:1})}
+ mine.push(id);saveMine();cart=[];closeLayer();
+ toast('Buyurtma #'+o.no+' qabul qilindi');
+ renderChrome();go('track');
+}
+
+/* ---------- tracking ---------- */
+function pct(o){
+ if(o.status===0)return 6;
+ if(o.status===1)return Math.min(96,8+88*(Date.now()-o.tCook)/(prepSec(o)*1000));
+ return 100;
+}
+function stateArt(s){
+ const frames=[
+ `<svg viewBox="0 0 120 120"><g class="bob"><rect x="30" y="14" width="60" height="92" rx="8" fill="#fff" stroke="#C8D2CC" stroke-width="2"/><g stroke="#C8D2CC" stroke-width="3" stroke-linecap="round"><path d="M42 36h36M42 50h36M42 64h24"/></g><circle cx="82" cy="86" r="16" fill="#1E8A59"/><path d="M74 86l6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`,
+ `<svg viewBox="0 0 120 120"><g class="bob"><g class="steam" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" style="color:#fff"><path d="M44 36c-5-6 5-10 0-18" stroke="#9aa8a0"/><path d="M60 34c-5-6 5-10 0-18" stroke="#9aa8a0"/><path d="M76 36c-5-6 5-10 0-18" stroke="#9aa8a0"/></g>
+  <ellipse cx="58" cy="74" rx="38" ry="14" fill="#2A3530"/><rect x="20" y="58" width="76" height="16" rx="3" fill="#3a4742"/><ellipse cx="58" cy="58" rx="38" ry="12" fill="#4a5852"/><ellipse cx="58" cy="58" rx="30" ry="8" fill="#E8B04A"/><rect x="94" y="56" width="22" height="7" rx="3.5" fill="#2A3530"/><circle class="bubble" cx="46" cy="56" r="3" fill="#fff"/><circle class="bubble" cx="64" cy="55" r="3" fill="#fff"/><circle class="bubble" cx="76" cy="57" r="2.5" fill="#fff"/></g>
+  <g><path d="M36 112c-4-8 2-12 2-18 4 4 6 8 5 12 3-2 4-6 3-10 5 6 6 12 2 16z" fill="#F5B213"/><path d="M62 112c-4-8 2-12 2-18 4 4 6 8 5 12 3-2 4-6 3-10 5 6 6 12 2 16z" fill="#E23B26"/></g></svg>`,
+ `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="104" rx="34" ry="6" fill="#000" opacity=".12"/><g style="transform-origin:60px 40px;animation:ring .7s ease-in-out infinite alternate"><path d="M24 84c0-30 10-46 36-46s36 16 36 46z" fill="#F5B213"/><rect x="16" y="84" width="88" height="10" rx="5" fill="#E0A00C"/><circle cx="60" cy="32" r="6" fill="#E0A00C"/><path d="M42 54c4-8 10-11 16-11" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/></g><style>@keyframes ring{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}</style></svg>`,
+ `<svg viewBox="0 0 120 120"><g class="bob"><ellipse cx="60" cy="90" rx="46" ry="10" fill="#fff" stroke="#C8D2CC" stroke-width="2"/><ellipse cx="60" cy="86" rx="30" ry="6" fill="#E8F0EA"/><path d="M34 82c0-26 12-40 26-40s26 14 26 40z" fill="#C8D2CC" opacity=".55" stroke="#9aa8a0" stroke-width="2"/><path d="M42 80c2-12 8-20 18-20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="38" r="4" fill="#9aa8a0"/><circle cx="60" cy="74" r="6" fill="#E23B26"/><circle cx="48" cy="78" r="5" fill="#F5B213"/><circle cx="72" cy="78" r="5" fill="#5FB544"/></g></svg>`];
+ return frames[s];
+}
+const STATUS_TXT=['Oshxona buyurtmani qabul qilmoqda','Oshpaz tayyorlamoqda','Tayyor, hozir olib boriladi','Yoqimli ishtaha!'];
+function renderTrack(){
+ const list=myOrders();
+ if(!list.length){
+  $('#v-track').innerHTML=`<div class="sect-h"><div><h2>Buyurtmalarim</h2><p>Holat jonli yangilanib turadi.</p></div></div><div class="empty"><h3>Hali buyurtma yo'q</h3>Menyudan tanlang. Tayyorlanish bosqichlarini shu yerda ko'rasiz.<br><br><button class="btn" data-go="menu">Menyuga o'tish</button></div>`;return;
+ }
+ $('#v-track').innerHTML=`<div class="sect-h"><div><h2>Buyurtmalarim</h2><p>Stol ${table}${live?'. Oshxona holatni o\'zgartirsa, shu yerda darhol ko\'rinadi.':'. Demo rejimda holat avtomatik o\'zgaradi.'}</p></div></div>
+ <div class="orders">${list.map(o=>`
+  <article class="ord" data-oid="${o.id}">
+   <header><h3>Buyurtma #${o.no}</h3><span class="chip num">Stol ${o.table}</span></header>
+   <div class="state-art" aria-hidden="true">${stateArt(o.status)}</div>
+   <div><b style="font-family:var(--f-display);font-size:19px">${STEPS[o.status]}</b><div style="color:var(--muted)">${STATUS_TXT[o.status]}</div></div>
+   <ol class="steps">${STEPS.map((s,i)=>`<li class="${i<o.status?'done':i===o.status?'now':''}"><i></i>${s}</li>`).join('')}</ol>
+   ${o.status<2?`<div class="eta num"><span data-eta="${o.id}"></span><div class="bar"><i data-bar="${o.id}" style="width:${pct(o)}%"></i></div></div>`:''}
+   <ul class="lines">${o.items.map(i=>`<li><b class="num">${i.qty}×</b><div>${esc(i.name)}<small>${esc(i.sum)}</small></div></li>`).join('')}</ul>
+   ${o.note?`<div class="note" style="margin:0">Izoh: ${esc(o.note)}</div>`:''}
+   <div class="eta num"><span>Jami</span><span>${money(o.total)} so'm</span></div>
+  </article>`).join('')}</div>`;
+ tick();
+}
+
+/* ---------- staff ---------- */
+function renderStaff(){
+ const head=`<div class="sect-h"><div><h2>Xodimlar paneli</h2><p>Buyurtmalarni oshxonada boshqaring va stollar uchun QR kod oling.</p></div>
+  <div class="subtabs"><button class="cat" aria-pressed="${sub==='kitchen'}" data-sub="kitchen">Oshxona</button><button class="cat" aria-pressed="${sub==='qr'}" data-sub="qr">Stol QR kodlari</button></div></div>`;
+ if(!canStaff){$('#v-staff').innerHTML=head+`<div class="empty"><h3>Faqat xodimlar uchun</h3>Buyurtma holatini o'zgartirish uchun tahrirlash huquqi kerak.</div>`;return}
+ if(sub==='qr'){renderQR(head);return}
+ const col=(st,t)=>{const l=orders.filter(o=>o.status===st).sort((a,b)=>a.tNew-b.tNew);
+  return `<div class="col"><h3>${t}<span class="num">${l.length}</span></h3>${l.map(o=>`
+   <div class="tk"><header><span>#${o.no} · Stol ${o.table}${o.sample?'<span class="sample">Namuna</span>':''}</span><span class="num" data-since="${st===1?o.tCook:o.tNew}"></span></header>
+   <ul class="lines">${o.items.map(i=>`<li><b class="num">${i.qty}×</b><div>${esc(i.name)}<small>${esc(i.sum)}</small></div></li>`).join('')}</ul>
+   ${o.note?`<div class="note" style="margin:0">${esc(o.note)}</div>`:''}
+   <button class="btn small ${st===0?'':'dark'}" data-adv="${o.id}">${['Tayyorlashni boshlash','Tayyor deb belgilash','Stolga olib borildi'][st]}</button></div>`).join('')||'<div style="color:var(--muted);padding:8px">Bo\'sh</div>'}</div>`};
+ $('#v-staff').innerHTML=head+(live?'':'<div class="note">Demo rejim: namunali buyurtmalar ko\'rsatilgan. Haqiqiy buyurtmalar uchun sayt ulashilgan hisob bilan ochilganda jonli rejim yoqiladi.</div>')+
+  `<div class="kan">${col(0,'Yangi')}${col(1,'Tayyorlanmoqda')}${col(2,'Tayyor')}</div>`;
+ tick();
+}
+function renderQR(head){
+ if(!qrBase){try{qrBase=location.href.split('#')[0]}catch(e){qrBase=''}}
+ $('#v-staff').innerHTML=head+`<div class="note">Saytni ulashgandan keyin manzilini pastga qo'ying, har bir stolga o'z QR kodini chop etib, stol burchagiga yopishtiring. Mijoz skanerlasa, menyu o'z stol raqami bilan ochiladi.</div>
+ <div class="opt" style="margin-top:0;margin-bottom:14px;display:grid;grid-template-columns:1fr 140px;gap:10px"><div><label for="qrb" class="lbl" style="display:block;font-weight:800;font-size:13px;margin-bottom:6px">Sayt manzili</label><input type="text" id="qrb" value="${esc(qrBase)}"></div>
+ <div><label for="qrn" class="lbl" style="display:block;font-weight:800;font-size:13px;margin-bottom:6px">Stollar soni</label><input type="number" id="qrn" min="1" max="40" value="${tableCount}"></div></div>
+ <div class="qrgrid" id="qrgrid"></div>`;
+ drawQR();
+}
+function drawQR(){
+ const g=$('#qrgrid');if(!g)return;g.innerHTML='';
+ for(let i=1;i<=tableCount;i++){
+  const c=document.createElement('div');c.className='qrc';
+  const q=document.createElement('div');q.className='qr';
+  const b=document.createElement('b');b.textContent='Stol '+i;
+  const s=document.createElement('small');s.style.color='var(--muted)';s.textContent='Skanerlang va buyurtma bering';
+  c.append(q,b,s);g.append(c);
+  try{new QRCode(q,{text:qrBase.replace(/#.*$/,'')+'#stol-'+i,width:128,height:128,colorDark:'#14211C',colorLight:'#ffffff'})}catch(e){q.textContent='QR yuklanmadi'}
+ }
+}
+async function advance(id){
+ const o=orders.find(x=>x.id===id);if(!o)return;
+ const st=o.status+1,now=Date.now(),patch={status:st};
+ if(st===1)patch.tCook=now;if(st===2)patch.tReady=now;if(st===3)patch.tServed=now;
+ if(live){try{await db.doc('orders/'+id).update(patch)}catch(e){toast('Holat o\'zgarmadi. Huquqingizni tekshiring.')}}
+ else{Object.assign(o,patch);render();renderChrome()}
+}
+
+/* ---------- live ticking ---------- */
+function tick(){
+ const now=Date.now();
+ if(!live){
+  let ch=false;
+  for(const o of orders){
+   if(!o.auto)continue;
+   if(o.status===0&&now-o.tNew>6000){o.status=1;o.tCook=now;ch=true}
+   else if(o.status===1&&now-o.tCook>prepSec(o)*1000){o.status=2;o.tReady=now;ch=true}
+   else if(o.status===2&&now-o.tReady>16000){o.status=3;o.tServed=now;ch=true}
+  }
+  if(ch){notify();render();renderChrome()}
+ }
+ document.querySelectorAll('[data-since]').forEach(e=>e.textContent=mmss(now-(+e.dataset.since)));
+ document.querySelectorAll('[data-eta]').forEach(e=>{
+  const o=orders.find(x=>x.id===e.dataset.eta);if(!o)return;
+  e.textContent=o.status===0?`Taxminan ${o.prepMin} daqiqada tayyor bo'ladi`:`Qoldi: ${mmss(prepSec(o)*1000-(now-o.tCook))}`;
+ });
+ document.querySelectorAll('[data-bar]').forEach(e=>{const o=orders.find(x=>x.id===e.dataset.bar);if(o)e.style.width=pct(o)+'%'});
+}
+function notify(){
+ for(const o of orders){
+  if(!mine.includes(o.id))continue;
+  if(known[o.id]!==undefined&&known[o.id]!==o.status){
+   toast(o.status===1?`#${o.no} tayyorlanmoqda`:o.status===2?`#${o.no} tayyor! Hozir olib boriladi`:o.status===3?`#${o.no} stolingizda. Yoqimli ishtaha!`:`#${o.no} yangilandi`);
+  }
+  known[o.id]=o.status;
+ }
+}
+setInterval(tick,1000);
+
+/* ---------- 3D builders ---------- */
+const hx=c=>parseInt(c.slice(1),16);
+const rng=s=>()=>(s=(s*9301+49297)%233280)/233280;
+function mat(c,r,o){const m=new THREE.MeshStandardMaterial({color:c,roughness:r==null?.75:r,metalness:0});if(o!=null&&o<1){m.transparent=true;m.opacity=o;m.depthWrite=false}return m}
+function ruffle(r,h){const g=new THREE.CylinderGeometry(r,r,h,64,1);const p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),k=1+.06*Math.sin(a*10);p.setX(i,x*k);p.setZ(i,z*k);p.setY(i,p.getY(i)+Math.sin(a*10)*.05)}
+ g.computeVertexNormals();return g}
+const AMT=['Sousiz','Oz','O\'rtacha','Ko\'p'];
+const SAUCES={ketchup:['Ketchup','#c8281c'],mayo:['Mayonez','#f6ecc8'],spicy:['Achchiq','#e0561b'],bbq:['BBQ','#4a2312']};
+const sauceOpts=o=>Object.entries(o).map(([k,s])=>[k,s[0],s[1]]);
+function names(c,list){return list.filter(x=>c[x[0]]).map(x=>x[1].toLowerCase())}
+const BD={};let MODE='burger';
+
+/* burger */
+const MEATS={mol:['Mol go\'shti','#5a2f1d',15000,230],tovuq:['Tovuq','#c58b4f',12000,190],veg:['Vegan','#6b7a3a',13000,170]};
+const BEX=[['cheese','Pishloq',4000],['bacon','Bekon',7000],['lettuce','Salat bargi',1500],['tomato','Pomidor',1500],['cucumber','Bodring',1500],['onion','Piyoz',1000]];
+BD.burger={label:'Burger',title:'Sizning burgeringiz',view:null,plate:1,
+ cfg:{seed:true,meat:'mol',n:1,cheese:true,bacon:false,lettuce:true,tomato:true,cucumber:false,onion:false,sauce:'ketchup',amt:2},
+ fields:[{k:'meat',l:'Kotlet turi',t:'one',o:Object.entries(MEATS).map(([k,m])=>[k,m[0],m[1]])},
+  {k:'n',l:'Kotlet soni',t:'one',o:[[1,'1 ta'],[2,'2 ta'],[3,'3 ta']]},
+  {l:'Ichiga nima solamiz',t:'many',o:BEX.map(x=>[x[0],x[1]]).concat([['seed','Sezam']])},
+  {k:'sauce',l:'Sous turi',t:'one',o:sauceOpts(SAUCES)},{k:'amt',l:'Sous miqdori',t:'amt',lb:AMT}],
+ price(c){let p=24000+MEATS[c.meat][2]*c.n;for(const[k,,pr]of BEX)if(c[k])p+=pr;if(c.amt===3)p+=1000;return p},
+ kcal(c){let k=250+MEATS[c.meat][3]*c.n+c.amt*45;if(c.cheese)k+=70;if(c.bacon)k+=90;for(const x of['lettuce','tomato','cucumber','onion'])if(c[x])k+=10;return k},
+ min(c){return 8+3*(c.n-1)+(c.bacon?1:0)},
+ summary(c){const p=[MEATS[c.meat][0]+' kotlet ×'+c.n];
+  for(const[k,l]of BEX)if(c[k])p.push(l.toLowerCase());else if(['onion','tomato','lettuce'].includes(k))p.push(l.toLowerCase()+'siz');
+  p.push(c.amt?SAUCES[c.sauce][0]+' sous ('+AMT[c.amt].toLowerCase()+')':'sousiz');if(!c.seed)p.push('sezamsiz bulochka');return p.join(', ')},
+ build(c,X){
+  const bun=mat(0xd9923b,.8);
+  X.put(new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.32,.5,48),bun),.5);
+  if(c.lettuce)X.put(new THREE.Mesh(ruffle(1.72,.08),mat(0x5fb544,.6)),.1);
+  if(c.tomato){const t=new THREE.Group();for(const[x,z]of[[-.55,.2],[.6,-.1]]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.13,32),mat(0xd8321f,.35));s.position.set(x,0,z);t.add(s)}X.put(t,.14)}
+  if(c.onion){const o=new THREE.Group();for(const[rr,cl]of[[1.0,0xe9d3ee],[.62,0xf5e8f6]]){const t=new THREE.Mesh(new THREE.TorusGeometry(rr,.07,8,40),mat(cl,.5));t.rotation.x=Math.PI/2;o.add(t)}X.put(o,.12)}
+  if(c.cucumber){const q=new THREE.Group();[[-.7,.3],[.2,-.5],[.75,.4],[-.1,.4]].forEach(([x,z])=>{const s=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.08,24),mat(0x7cb342,.5));s.position.set(x,0,z);q.add(s)});X.put(q,.1)}
+  for(let n=0;n<c.n;n++){
+   X.put(new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.5,.42,48),mat(hx(MEATS[c.meat][1]),.9)),.42);
+   if(n===0&&c.bacon){const b=new THREE.Group();[-.5,0,.5].forEach(z=>{const s=new THREE.Mesh(new THREE.BoxGeometry(3.1,.05,.38),mat(0xb5412f,.6));s.position.z=z;s.rotation.y=z*.15;b.add(s)});X.put(b,.08)}
+   if(c.cheese&&(n===c.n-1||c.n===1)){const ch=new THREE.Mesh(new THREE.BoxGeometry(2.7,.06,2.7),mat(0xffc83d,.4));ch.rotation.y=Math.PI/4;X.put(ch,.07)}
+  }
+  if(c.amt>0){
+   const col=hx(SAUCES[c.sauce][1]),sg=new THREE.Group(),th=.04+c.amt*.035;
+   sg.add(new THREE.Mesh(new THREE.CylinderGeometry(1.42,1.42,th,48),mat(col,.25)));
+   const nd=3+c.amt*3;
+   for(let k=0;k<nd;k++){const a=k/nd*Math.PI*2+(k%2)*.2,len=.14+((k*37)%10)/40*c.amt*.5;
+    const dr=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,len,10),mat(col,.25));dr.position.set(Math.cos(a)*1.42,-len/2,Math.sin(a)*1.42);sg.add(dr);
+    const bl=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),mat(col,.25));bl.position.set(Math.cos(a)*1.42,-len,Math.sin(a)*1.42);sg.add(bl)}
+   X.put(sg,th);
+  }
+  const top=new THREE.Group();
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(1.55,48,24,0,Math.PI*2,0,Math.PI/2),bun);dome.scale.y=.74;top.add(dome);
+  const cap=new THREE.Mesh(new THREE.CircleGeometry(1.55,40),bun);cap.rotation.x=Math.PI/2;top.add(cap);
+  if(c.seed){const sm=mat(0xf6e6b4,.6),r=rng(7);
+   for(let k=0;k<26;k++){const th=.12+r()*.95,ph=r()*Math.PI*2,R=1.57;
+    const m=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),sm);m.scale.set(1.6,.6,.9);
+    m.position.set(R*Math.sin(th)*Math.cos(ph),R*Math.cos(th)*.74,R*Math.sin(th)*Math.sin(ph));m.lookAt(0,0,0);top.add(m)}}
+  X.put(top,1.15);
+ }};
+
+/* lavash */
+const LM={mol:['Mol go\'shti','#8a4a2b',20000,300],tovuq:['Tovuq','#d9b27a',16000,220]};
+const LEX=[['salat','Salat bargi',1000,5],['pomidor','Pomidor',1000,10],['bodring','Bodring',1000,5],['piyoz','Piyoz',1000,10],['fri','Kartoshka fri',4000,150],['pishloq','Pishloq',4000,70]];
+const LSAUCE={sir:['Sirli sous','#f3e2b0'],sarimsoq:['Sarimsoqli','#f6f1dc'],ketchup:['Ketchup','#c8281c'],adjika:['Adjika','#c0301c']};
+const LSZ=['kichik','standart','katta'],ACH=['Achchiq emas','O\'rtacha','Kuchli'];
+BD.lavash={label:'Lavash',title:'Sizning lavashingiz',view:{y:4.6,z:12.5,ly:.8},plate:1.1,
+ cfg:{bread:'tandir',meat:'mol',size:1,salat:true,pomidor:true,bodring:true,piyoz:false,fri:false,pishloq:false,sauce:'sir',amt:2,ach:0},
+ fields:[{k:'bread',l:'Non turi',t:'one',o:[['tandir','Tandir lavash','#c98a3f'],['oddiy','Oddiy lavash','#efd6a0']]},
+  {k:'meat',l:'Go\'sht',t:'one',o:Object.entries(LM).map(([k,m])=>[k,m[0],m[1]])},
+  {k:'size',l:'Hajmi',t:'one',o:[[0,'Kichik'],[1,'Standart'],[2,'Katta']]},
+  {l:'Ichiga nima solamiz',t:'many',o:LEX.map(x=>[x[0],x[1]])},
+  {k:'sauce',l:'Sous turi',t:'one',o:sauceOpts(LSAUCE)},{k:'amt',l:'Sous miqdori',t:'amt',lb:AMT},{k:'ach',l:'Achchiqlik',t:'amt',lb:ACH,max:2}],
+ price(c){let p=12000+LM[c.meat][2]+c.size*5000+(c.bread==='tandir'?3000:0);for(const x of LEX)if(c[x[0]])p+=x[2];if(c.amt===3)p+=1000;return p},
+ kcal(c){let k=220+LM[c.meat][3]+c.size*90+c.amt*45;for(const x of LEX)if(c[x[0]])k+=x[3];return k},
+ min(c){return 8+(c.bread==='tandir'?2:0)+c.size},
+ summary(c){const p=[(c.bread==='tandir'?'Tandir':'Oddiy')+' lavash ('+LSZ[c.size]+')',LM[c.meat][0].toLowerCase()].concat(names(c,LEX));
+  p.push(c.amt?LSAUCE[c.sauce][0].toLowerCase()+' ('+AMT[c.amt].toLowerCase()+')':'sousiz');if(c.ach)p.push('achchiqlik: '+ACH[c.ach].toLowerCase());return p.join(', ')},
+ build(c,X){
+  const L=3.1+c.size*.45,R=.6+c.size*.07,r=rng(5),w=new THREE.Group(),roll=new THREE.Group();
+  roll.rotation.z=Math.PI/2;w.add(roll);
+  const tand=c.bread==='tandir';
+  roll.add(new THREE.Mesh(new THREE.CylinderGeometry(R,R,L,40,1,true),new THREE.MeshStandardMaterial({color:tand?0xc98a3f:0xefd6a0,roughness:.85,side:THREE.DoubleSide})));
+  roll.add(new THREE.Mesh(new THREE.CylinderGeometry(R*.9,R*.9,L*.98,32),mat(hx(LM[c.meat][1]),.9)));
+  const paper=new THREE.Mesh(new THREE.CylinderGeometry(R+.05,R+.05,L-.9,32,1,true,Math.PI,Math.PI),new THREE.MeshStandardMaterial({color:0xece7dc,roughness:.9,side:THREE.DoubleSide}));
+  paper.position.y=.45;roll.add(paper);
+  if(tand)for(let k=0;k<18;k++){const a=(r()-.5)*Math.PI*.9,m=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),mat(0x5a3416,.9));m.scale.y=.5;m.position.set((r()-.5)*(L-.5),R*Math.cos(a)+.02,R*Math.sin(a));w.add(m)}
+  const en=new THREE.Group();en.position.x=L/2;w.add(en);
+  const pp=(d,a)=>[d*Math.cos(a),d*Math.sin(a)];
+  const at=(m,d,a,dx)=>{const[y,z]=pp(d,a);m.position.set(dx||.08,y,z);en.add(m);return m};
+  if(c.pishloq){const m=new THREE.Mesh(new THREE.CylinderGeometry(R*.78,R*.78,.05,24),mat(0xffc83d,.4));m.rotation.z=Math.PI/2;at(m,0,0,.02)}
+  if(c.salat)for(let k=0;k<5;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),mat(k%2?0x6bbf4e:0x8bd46a,.6));m.scale.set(.5,1,1);at(m,R*.6,k*1.26,.12)}
+  if(c.pomidor)for(let k=0;k<3;k++)at(new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),mat(0xd8321f,.35)),R*.4,k*2.1+.4,.14);
+  if(c.bodring)for(let k=0;k<2;k++){const m=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.05,18),mat(0x7cb342,.5));m.rotation.z=Math.PI/2;at(m,R*.5,k*3+1,.12)}
+  if(c.piyoz){const m=new THREE.Mesh(new THREE.TorusGeometry(.3,.035,8,24),mat(0xe9d3ee,.5));m.rotation.y=Math.PI/2;at(m,0,0,.18)}
+  if(c.fri)for(let k=0;k<5;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(.7,.08,.08),mat(0xffd14a,.6));m.rotation.z=(r()-.5)*.7;m.rotation.y=(r()-.5)*.5;at(m,R*.3,k*1.3,.3)}
+  if(c.amt>0){const col=hx(LSAUCE[c.sauce][1]);for(let k=0;k<2+c.amt*2;k++)at(new THREE.Mesh(new THREE.SphereGeometry(.09+.02*c.amt,10,8),mat(col,.25)),R*(.2+r()*.6),r()*6.28,.22+r()*.1)}
+  if(c.ach>0)for(let k=0;k<c.ach*3;k++){const m=new THREE.Mesh(new THREE.ConeGeometry(.06,.24,6),mat(0xc0301c,.5));m.rotation.z=-Math.PI/2;m.rotation.x=r()*3;at(m,R*(.2+r()*.5),r()*6.28,.3)}
+  X.add(w,R+.12);
+ }};
+
+/* pitsa */
+const PTOP=[['pepperoni','Pepperoni',10000,90],['mushroom','Qo\'ziqorin',6000,20],['olive','Zaytun',5000,40],['pepper','Qalampir',4000,15],['tomato','Pomidor',4000,15],['basil','Rayhon',2000,2],['chicken','Tovuq',10000,70],['beef','Mol go\'shti',12000,90],['corn','Makkajo\'xori',3000,30],['onion','Piyoz',2000,10]];
+const PSZ=[2.1,2.5,2.9],PCM=['25 sm','30 sm','35 sm'],CHZ=['Pishloqsiz','Oz','Me\'yorida','Ko\'p'];
+const PSAUCE={pomidor:['Pomidor','#c43a22'],oq:['Oq sous','#f4ecd2'],bbq:['BBQ','#5a2a14']},PCR={yupqa:'Yupqa',klassik:'Klassik',pishloq:'Pishloqli chet'};
+BD.pizza={label:'Pitsa',title:'Sizning pitsangiz',view:{y:11.5,z:14.5,ly:0},plate:1.3,
+ cfg:{size:1,crust:'klassik',sauce:'pomidor',cheese:2,pepperoni:true,mushroom:false,olive:false,pepper:false,tomato:false,basil:true,chicken:false,beef:false,corn:false,onion:false},
+ fields:[{k:'size',l:'Hajmi',t:'one',o:[[0,'25 sm'],[1,'30 sm'],[2,'35 sm']]},
+  {k:'crust',l:'Xamir',t:'one',o:Object.entries(PCR)},
+  {k:'sauce',l:'Sous',t:'one',o:sauceOpts(PSAUCE)},{k:'cheese',l:'Pishloq miqdori',t:'amt',lb:CHZ},
+  {l:'Ustiga nima qo\'shamiz',t:'many',o:PTOP.map(x=>[x[0],x[1]])}],
+ price(c){let p=45000+c.size*10000+(c.crust==='pishloq'?8000:0)+c.cheese*3000;for(const x of PTOP)if(c[x[0]])p+=x[2];return p},
+ kcal(c){let k=600+c.size*150+c.cheese*60;for(const x of PTOP)if(c[x[0]])k+=x[3];return k},
+ min(c){return 14+c.size*2},
+ summary(c){return [PCM[c.size],PCR[c.crust].toLowerCase()+' xamir',PSAUCE[c.sauce][0].toLowerCase()+' sous','pishloq: '+CHZ[c.cheese].toLowerCase()].concat(names(c,PTOP)).join(', ')},
+ build(c,X){
+  const R=PSZ[c.size],r=rng(11),ch=c.crust==='yupqa'?.16:c.crust==='pishloq'?.32:.26;
+  const cr=new THREE.Group();cr.add(new THREE.Mesh(new THREE.CylinderGeometry(R,R,ch,64),mat(0xe4a752,.9)));
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(R-.02,c.crust==='yupqa'?.09:c.crust==='pishloq'?.22:.15,12,64),mat(c.crust==='pishloq'?0xf2c15e:0xeab45c,.8));rim.rotation.x=Math.PI/2;cr.add(rim);
+  X.put(cr,ch);
+  X.put(new THREE.Mesh(new THREE.CylinderGeometry(R-.15,R-.15,.04,64),mat(hx(PSAUCE[c.sauce][1]),.4)),.04);
+  if(c.cheese>0){const h=.05+.02*c.cheese,ck=new THREE.Group();ck.add(new THREE.Mesh(new THREE.CylinderGeometry(R-.25,R-.25,h,64),mat(0xffd76a,.35)));
+   for(let k=0;k<c.cheese*10;k++){const a=r()*6.283,d=Math.sqrt(r())*(R-.5),b=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),mat(0xffe58a,.3));b.scale.set(1,.35,1);b.position.set(Math.cos(a)*d,h/2,Math.sin(a)*d);ck.add(b)}
+   X.put(ck,h)}
+  const tp=new THREE.Group();
+  const n=(k,cnt,f)=>{if(!c[k])return;for(let i=0;i<cnt;i++){const a=r()*6.283,d=Math.sqrt(r())*(R-.6),m=f(i);m.position.set(Math.cos(a)*d,.04,Math.sin(a)*d);m.rotation.y=a*3;tp.add(m)}};
+  n('pepperoni',Math.round(5+R*2),()=>new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.06,24),mat(0xb22b20,.5)));
+  n('mushroom',7,()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.24,14,8),mat(0xd8c3a2,.7));m.scale.y=.5;return m});
+  n('olive',9,()=>{const m=new THREE.Mesh(new THREE.TorusGeometry(.13,.05,8,16),mat(0x25251f,.5));m.rotation.x=Math.PI/2;return m});
+  n('pepper',8,i=>new THREE.Mesh(new THREE.BoxGeometry(.55,.05,.12),mat(i%2?0x4fa23b:0xf1c232,.5)));
+  n('tomato',5,()=>new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.05,24),mat(0xd8321f,.4)));
+  n('basil',6,()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),mat(0x2e8b4a,.6));m.scale.set(1.3,.2,.8);return m});
+  n('chicken',8,()=>new THREE.Mesh(new THREE.BoxGeometry(.3,.12,.24),mat(0xe0b982,.7)));
+  n('beef',12,()=>new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mat(0x6b3a24,.8)));
+  n('corn',20,()=>new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),mat(0xf4c20d,.5)));
+  n('onion',6,()=>{const m=new THREE.Mesh(new THREE.TorusGeometry(.22,.03,8,20),mat(0xb05fc9,.5));m.rotation.x=Math.PI/2;return m});
+  X.put(tp,.12);
+ }};
+
+/* salat */
+const SBASE={aysberg:['Aysberg','#8fd16a'],romen:['Romen','#4fa23b'],aralash:['Aralash','#6bbf4e']},SSAUCE={sezar:['Sezar','#efe2bd'],yogurt:['Yog\'urtli','#f7f7ee'],moy:['Zaytun moyi','#d8b830'],balzamik:['Balzamik','#3b1a10']};
+const STOP=[['tomato','Pomidor',3000,15],['cucumber','Bodring',2500,10],['olive','Zaytun',4000,40],['feta','Feta',7000,110],['chicken','Tovuq',12000,190],['kruton','Kruton',2500,90],['parmezan','Parmezan',5000,80],['corn','Makkajo\'xori',2500,35],['egg','Tuxum',4000,70],['avocado','Avokado',9000,160]];
+const br=y=>y<.15?1.3+y*4:y<1.1?1.9+(y-.15)/.95*.7:2.6+(y-1.1)/.4*.15;
+BD.salad={label:'Salat',title:'Sizning salatingiz',view:{y:7.5,z:12.5,ly:.9},plate:1.2,
+ cfg:{base:'aralash',sauce:'sezar',amt:2,tomato:true,cucumber:true,olive:false,feta:false,chicken:false,kruton:true,parmezan:false,corn:false,egg:false,avocado:false},
+ fields:[{k:'base',l:'Ko\'katlar',t:'one',o:sauceOpts(SBASE)},{l:'Ustiga nima qo\'shamiz',t:'many',o:STOP.map(x=>[x[0],x[1]])},
+  {k:'sauce',l:'Sous turi',t:'one',o:sauceOpts(SSAUCE)},{k:'amt',l:'Sous miqdori',t:'amt',lb:AMT}],
+ price(c){let p=18000;for(const x of STOP)if(c[x[0]])p+=x[2];if(c.amt===3)p+=1000;return p},
+ kcal(c){let k=80+c.amt*55;for(const x of STOP)if(c[x[0]])k+=x[3];return k},
+ min(c){return 4+(c.chicken?3:0)+(c.egg?2:0)},
+ summary(c){return [SBASE[c.base][0].toLowerCase()+' ko\'katlar'].concat(names(c,STOP)).concat([c.amt?SSAUCE[c.sauce][0].toLowerCase()+' sous ('+AMT[c.amt].toLowerCase()+')':'sousiz']).join(', ')},
+ build(c,X){
+  const r=rng(21),gc=hx(SBASE[c.base][1]);
+  X.add(new THREE.Mesh(new THREE.LatheGeometry([[0,0],[1.3,0],[1.9,.15],[2.6,1.1],[2.75,1.5]].map(p=>new THREE.Vector2(p[0],p[1])),48),new THREE.MeshStandardMaterial({color:0xf6f7f2,roughness:.35,side:THREE.DoubleSide})),0);
+  const gr=new THREE.Group();
+  for(let k=0;k<7;k++){const y=.4+k*.15,lf=new THREE.Mesh(ruffle(br(y)-.2,.07),mat(gc,.6));lf.position.y=y;lf.rotation.y=r()*6;gr.add(lf)}
+  for(let k=0;k<14;k++){const lf=new THREE.Mesh(new THREE.SphereGeometry(.4,10,8),mat(k%3?gc:0x8bd46a,.6));lf.scale.set(1,.25,.7);const a=r()*6.28,d=r()*1.9;lf.position.set(Math.cos(a)*d,1.3+r()*.15,Math.sin(a)*d);lf.rotation.set(r(),r()*6,r());gr.add(lf)}
+  X.add(gr,0);
+  const tg=new THREE.Group();
+  const n=(k,cnt,f)=>{if(!c[k])return;for(let i=0;i<cnt;i++){const a=r()*6.283,d=Math.sqrt(r())*1.9,m=f(i);m.position.set(Math.cos(a)*d,1.5+r()*.12,Math.sin(a)*d);m.rotation.y=a*3;tg.add(m)}};
+  n('tomato',6,()=>new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),mat(0xd8321f,.3)));
+  n('cucumber',6,()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.06,20),mat(0x7cb342,.5));m.rotation.x=(r()-.5)*.8;return m});
+  n('olive',5,()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),mat(0x25251f,.5));m.scale.y=.8;return m});
+  n('feta',6,()=>new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.3),mat(0xf8f6ea,.8)));
+  n('chicken',5,()=>new THREE.Mesh(new THREE.BoxGeometry(.45,.18,.3),mat(0xe0b982,.7)));
+  n('kruton',9,()=>new THREE.Mesh(new THREE.BoxGeometry(.26,.26,.26),mat(0xe0a840,.8)));
+  n('parmezan',5,()=>new THREE.Mesh(new THREE.BoxGeometry(.7,.02,.2),mat(0xf3e6b8,.6)));
+  n('corn',16,()=>new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),mat(0xf4c20d,.5)));
+  n('egg',2,()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.35,14,10),mat(0xfbfbf4,.4));m.scale.set(1,.6,.8);const y=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),mat(0xf6c21c,.4));y.position.y=.12;m.add(y);return m});
+  n('avocado',3,()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.3,12,8),mat(0xc2d86a,.5));m.scale.set(1.3,.35,.9);return m});
+  X.add(tg,0);
+  if(c.amt>0){const dg=new THREE.Group(),col=hx(SSAUCE[c.sauce][1]);
+   for(let k=0;k<c.amt*3;k++){const t=new THREE.Mesh(new THREE.TorusGeometry(.5+r()*1.2,.03+.012*c.amt,6,24,Math.PI*(.5+r()*.8)),mat(col,.2));t.rotation.x=Math.PI/2;t.rotation.z=r()*6.28;t.position.y=1.66+r()*.06;dg.add(t)}
+   X.add(dg,0)}
+ }};
+
+/* ichimlik */
+const DR={kola:['Kola','#4a1d12',10000,210,'cold','fizz'],fanta:['Fanta','#f28c1b',10000,190,'cold','fizz'],pepsi:['Pepsi','#1d2a4a',10000,210,'cold','fizz'],milliy:['Milliy kola','#5a2a14',9000,200,'cold','fizz'],mohito:['Mohito','#b8e07a',22000,110,'cold','fizz'],mors:['Mors','#a3224f',14000,120,'cold',''],milkshake:['Banan milkshake','#f3dc8a',28000,380,'cold','foam'],
+ limonli:['Limonli choy','#d98a1c',12000,80,'hot',''],qora:['Qora choy','#7a3b12',6000,0,'hot',''],kok:['Ko\'k choy','#a8c25a',8000,0,'hot',''],espresso:['Espresso','#3b1f12',14000,5,'hot',''],amerikano:['Amerikano','#4a2a18',18000,10,'hot',''],kapuchino:['Kapuchino','#b98a63',24000,120,'hot','foam'],latte:['Latte','#c9a27c',24000,150,'hot','foam']};
+const DMUL=[.8,1,1.5],DSZ=['kichik','o\'rta','katta'],ICE=['muzsiz','oz muz','ko\'p muz'],SUG=['shakarsiz','oz shakar','me\'yorida shakar'];
+BD.drink={label:'Ichimlik',title:'Sizning ichimligingiz',view:{y:6,z:12.5,ly:1.6},plate:1,
+ cfg:{type:'kola',size:1,ice:1,sugar:2,limon:false,mint:false},
+ fields:[{k:'type',l:'Ichimlik',t:'one',o:Object.entries(DR).map(([k,d])=>[k,d[0],d[1]])},{k:'size',l:'Hajmi',t:'one',o:[[0,'Kichik'],[1,'O\'rta'],[2,'Katta']]},
+  {k:'ice',l:'Muz',t:'one',o:[[0,'Muzsiz'],[1,'Oz'],[2,'Ko\'p']]},{k:'sugar',l:'Shakar',t:'one',o:[[0,'Shakarsiz'],[1,'Oz'],[2,'Me\'yorida']]},
+  {l:'Qo\'shimchalar',t:'many',o:[['limon','Limon bo\'lagi'],['mint','Yalpiz']]}],
+ price(c){return Math.round(DR[c.type][2]*DMUL[c.size]/500)*500+(c.limon?1000:0)+(c.mint?1000:0)},
+ kcal(c){const d=DR[c.type];return Math.round(d[3]*DMUL[c.size]+(d[4]==='hot'?c.sugar*20:c.sugar*8))},
+ min(c){return DR[c.type][4]==='hot'?3:2},
+ summary(c){const d=DR[c.type],p=[d[0]+' ('+DSZ[c.size]+')'];if(d[4]==='cold')p.push(ICE[c.ice]);p.push(SUG[c.sugar]);if(c.limon)p.push('limon');if(c.mint)p.push('yalpiz');return p.join(', ')},
+ build(c,X){
+  const d=DR[c.type],hot=d[4]==='hot',col=hx(d[1]),r=rng(31),g=new THREE.Group();
+  const lemon=()=>{const l=new THREE.Group();const a=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.07,24),mat(0xf5d44a,.5));const b=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.09,24),mat(0xf9efc0,.6));l.add(a,b);l.rotation.z=Math.PI/2;return l};
+  const mint=y=>{for(let k=0;k<4;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),mat(0x2e9b4a,.6));m.scale.set(1.2,.2,.7);m.position.set((r()-.5)*.8,y+k*.04,(r()-.5)*.8);m.rotation.y=r()*6;m.rotation.z=(r()-.5)*.6;g.add(m)}};
+  if(!hot){
+   const H=[2.6,3.3,4.2][c.size],Rt=1.15,Rb=.95,lh=H*.82;
+   const gl=new THREE.Mesh(new THREE.CylinderGeometry(Rt,Rb,H,40,1,true),mat(0xcfe7f5,.1,.28));gl.material.side=THREE.DoubleSide;gl.position.y=H/2;g.add(gl);
+   const bt=new THREE.Mesh(new THREE.CylinderGeometry(Rb,Rb,.15,40),mat(0xcfe7f5,.1,.5));bt.position.y=.07;g.add(bt);
+   const rt=Rb+(Rt-Rb)*(lh/H)-.07;
+   const liq=new THREE.Mesh(new THREE.CylinderGeometry(rt,Rb-.07,lh-.15,40),mat(col,.15,d[0]==='Banan milkshake'?1:.92));liq.position.y=.15+(lh-.15)/2;g.add(liq);
+   if(d[5]==='fizz')for(let k=0;k<12;k++){const b=new THREE.Mesh(new THREE.SphereGeometry(.04,6,6),mat(0xffffff,.2,.6));b.position.set((r()-.5)*1.3,.4+r()*(lh-.6),(r()-.5)*1.3);g.add(b)}
+   for(let k=0;k<c.ice*3;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(.45,.45,.45),mat(0xe6f4fb,.1,.55));m.position.set((r()-.5)*1.0,lh-.5+r()*.45,(r()-.5)*1.0);m.rotation.set(r(),r(),r());g.add(m)}
+   const sw=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,H+.9,10),mat(0xe23b26,.5));sw.position.set(.3,H*.5+.3,.1);sw.rotation.z=-.1;g.add(sw);
+   if(d[5]==='foam'){for(let k=0;k<3;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(.7-k*.17,14,10),mat(0xfffaf0,.6));s.scale.y=.6;s.position.y=lh+.05+k*.3;g.add(s)}const ch=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),mat(0xc0213b,.3));ch.position.y=lh+.95;g.add(ch)}
+   if(c.limon){const l=lemon();l.position.set(Rt+.02,H-.5,0);g.add(l)}
+   if(c.mint)mint(lh+.1);
+  }else{
+   const s=(c.type==='espresso'?.78:1)*(.9+c.size*.12),m=new THREE.Group();
+   m.add(new THREE.Mesh(new THREE.CylinderGeometry(1.1,.9,1.5,40,1,true),new THREE.MeshStandardMaterial({color:0xf8f8f4,roughness:.3,side:THREE.DoubleSide})));
+   const bt=new THREE.Mesh(new THREE.CircleGeometry(.9,32),mat(0xf8f8f4,.3));bt.rotation.x=-Math.PI/2;bt.position.y=-.74;m.add(bt);
+   const liq=new THREE.Mesh(new THREE.CylinderGeometry(1.02,1.02,.03,40),mat(col,.25));liq.position.y=.58;m.add(liq);
+   if(d[5]==='foam'){const f=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.0,.07,40),mat(0xf3e4cf,.8));f.position.y=.6;m.add(f);const rg=new THREE.Mesh(new THREE.TorusGeometry(.55,.07,8,32),mat(col,.8));rg.rotation.x=Math.PI/2;rg.position.y=.65;m.add(rg)}
+   const hd=new THREE.Mesh(new THREE.TorusGeometry(.5,.12,10,24,Math.PI),mat(0xf8f8f4,.3));hd.position.set(1.05,0,0);hd.rotation.z=-Math.PI/2;m.add(hd);
+   m.position.y=.85;g.add(m);
+   const sc=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.45,.1,40),mat(0xf8f8f4,.3));sc.position.y=.05;g.add(sc);
+   for(let k=0;k<3;k++){const w=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),mat(0xffffff,.5,.25));w.scale.set(1,2.4,1);w.position.set((k-1)*.25,1.9+k*.35,(k%2?.1:-.1));g.add(w)}
+   if(c.limon){const l=lemon();l.rotation.set(Math.PI/2,0,0);l.position.set(1.15,.14,.6);g.add(l)}
+   if(c.mint)mint(1.5);
+   g.scale.setScalar(s);
+  }
+  X.add(g,0);
+ }};
+
+let B=null,raf=0,drag=null,B_tried=false;
+function initBuilder(){
+ const el=$('#stage');
+ if(!window.THREE){el.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:20px">3D kutubxona yuklanmadi. Tarmoqni tekshirib, sahifani qayta oching. Sozlamalar baribir ishlaydi.</div>');return}
+ try{
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  r.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  el.prepend(r.domElement);
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,100);
+  scene.add(new THREE.HemisphereLight(0xffffff,0xb89c78,.85));
+  const d=new THREE.DirectionalLight(0xffffff,.9);d.position.set(4,9,6);scene.add(d);
+  const d2=new THREE.DirectionalLight(0xffd9a0,.35);d2.position.set(-6,3,-4);scene.add(d2);
+  const plate=new THREE.Mesh(new THREE.CylinderGeometry(2.9,2.6,.16,64),mat(0xf4f6f2,.4));plate.position.y=-.1;scene.add(plate);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(2.7,.07,10,64),mat(0xdfe5de,.4));rim.rotation.x=Math.PI/2;rim.position.y=-.03;scene.add(rim);
+  const grp=new THREE.Group();scene.add(grp);
+  B={r,scene,cam,grp,plate,rim,h:3,hs:3,rot:.6,view:null};
+  const rs=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+  B.rs=rs;new ResizeObserver(rs).observe(el);rs();
+  const c=r.domElement;
+  c.addEventListener('pointerdown',e=>{drag={x:e.clientX,rot:B.rot};c.setPointerCapture(e.pointerId)});
+  c.addEventListener('pointermove',e=>{if(drag)B.rot=drag.rot+(e.clientX-drag.x)*.011});
+  const end=()=>{drag=null};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  buildModel();
+ }catch(e){el.insertAdjacentHTML('afterbegin','<div class="empty" style="margin:20px">Bu qurilmada 3D ishlamadi. Sozlamalarni o\'ngdagi panelda tanlashingiz mumkin.</div>');B=null}
+}
+function buildModel(){
+ if(!B)return;
+ const D=BD[MODE],c=D.cfg,g=B.grp;
+ while(g.children.length){const m=g.children.pop();m.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+ let y=0,i=0;const now=performance.now(),t0=()=>reduce?-1e9:now+(i++)*70;
+ const X={put(m,h){m.userData.ty=y+h/2;m.userData.t0=t0();y+=h;g.add(m);return m},add(m,ty){m.userData.ty=ty;m.userData.t0=t0();g.add(m);return m}};
+ D.build(c,X);
+ B.h=y||2;B.view=D.view;
+ const pl=D.plate||1;B.plate.scale.set(pl,1,pl);B.rim.scale.set(pl,1,pl);
+}
+function loop(now){
+ raf=requestAnimationFrame(loop);
+ if(!B)return;
+ if(!drag&&!reduce)B.rot+=.004;
+ B.grp.rotation.y=B.rot;
+ for(const m of B.grp.children){const t=Math.min(1,Math.max(0,(now-m.userData.t0)/420)),e=1-Math.pow(1-t,3);m.position.y=m.userData.ty+(1-e)*5}
+ const V=B.view;
+ if(V){B.cam.position.set(0,V.y,V.z);B.cam.lookAt(0,V.ly,0)}
+ else{B.hs+=(B.h-B.hs)*.08;const h=B.hs;B.cam.position.set(0,h*.5+2.6,12+h*.35);B.cam.lookAt(0,h*.45,0)}
+ B.r.render(B.scene,B.cam);
+}
+function startBuilder(){
+ if(!B&&!B_tried){B_tried=true;initBuilder()}
+ renderBPanel();
+ if(B){B.rs();buildModel()}
+ cancelAnimationFrame(raf);if(B)raf=requestAnimationFrame(loop);
+}
+function stopBuilder(){cancelAnimationFrame(raf)}
+function bsumHTML(){const D=BD[MODE],c=D.cfg;return `<span>${money(D.price(c))} so'm</span><span>${D.kcal(c)} kkal</span><span>${D.min(c)} daqiqa</span>`}
+function updSum(){$('#bsum').innerHTML=bsumHTML();const b=$('[data-badd]');if(b)b.textContent=`Savatga qo'shish · ${money(BD[MODE].price(BD[MODE].cfg))} so'm`}
+function renderBPanel(){
+ const D=BD[MODE],c=D.cfg;
+ $('#btabs').innerHTML=Object.entries(BD).map(([k,d])=>`<button class="cat" aria-pressed="${MODE===k}" data-bm="${k}">${d.label}</button>`).join('');
+ $('#bpanel').innerHTML=`<h2>${D.title}</h2>`+D.fields.map(f=>{
+  if(f.t==='one')return `<div class="opt"><div class="lbl">${f.l}</div><div class="seg">${f.o.map(o=>`<button aria-pressed="${c[f.k]===o[0]}" data-b="${f.k}" data-v="${o[0]}">${o[2]?`<span class="sw"><i style="background:${o[2]}"></i>${o[1]}</span>`:o[1]}</button>`).join('')}</div></div>`;
+  if(f.t==='many')return `<div class="opt"><div class="lbl">${f.l}</div><div class="seg">${f.o.map(o=>`<button aria-pressed="${!!c[o[0]]}" data-b="${o[0]}" data-v="t">${o[1]}</button>`).join('')}</div></div>`;
+  const mx=f.max==null?3:f.max;
+  return `<div class="opt"><label class="lbl" for="r-${f.k}">${f.l}: <span id="rl-${f.k}">${f.lb[c[f.k]]}</span></label><input type="range" id="r-${f.k}" data-r="${f.k}" min="0" max="${mx}" step="1" value="${c[f.k]}"><div class="ticks">${f.lb.map(a=>`<span>${a}</span>`).join('')}</div></div>`;
+ }).join('')+`<div class="opt"><button class="btn" style="width:100%" data-badd>Savatga qo'shish · ${money(D.price(c))} so'm</button></div>`;
+ $('#bsum').innerHTML=bsumHTML();
+}
+function bpick(k,v){
+ const D=BD[MODE],c=D.cfg;
+ if(v==='t'){c[k]=!c[k];return}
+ for(const f of D.fields){if(f.k===k&&f.o){const o=f.o.find(x=>String(x[0])===v);if(o)c[k]=o[0]}}
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ if(optsCtx&&optsCtx.click(e))return;
+ const t=e.target;
+ if(t.closest('[data-close]')&&(t.matches('[data-close]')||t.closest('.x'))){closeLayer();return}
+ let el;
+ if((el=t.closest('[data-go]'))){go(el.dataset.go);return}
+ if((el=t.closest('[data-cat]'))){cat=el.dataset.cat;renderMenu();return}
+ if((el=t.closest('[data-add]'))){const it=MENU.find(i=>i.id===el.dataset.add);const v=defaults(it);addToCart({id:it.id,name:it.name,price:it.price,sum:'',min:it.min,key:it.id+JSON.stringify(v)},1);toast(it.name+' savatga qo\'shildi');return}
+ if((el=t.closest('[data-opt]'))){openOpts(el.dataset.opt);return}
+ if(t.closest('[data-act="cart"]')){openCart();return}
+ if((el=t.closest('[data-sub]'))){sub=el.dataset.sub;renderStaff();return}
+ if((el=t.closest('[data-adv]'))){advance(el.dataset.adv);return}
+ if((el=t.closest('[data-bm]'))){MODE=el.dataset.bm;renderBPanel();buildModel();return}
+ if((el=t.closest('[data-build]'))){MODE=el.dataset.build;const pre=DRINKID[el.dataset.pre];if(pre&&MODE==='drink')BD.drink.cfg.type=pre;go('build');return}
+ if((el=t.closest('[data-b]'))){bpick(el.dataset.b,el.dataset.v);renderBPanel();buildModel();return}
+ if(t.closest('[data-badd]')){
+  const D=BD[MODE],c=D.cfg;
+  addToCart({id:'custom-'+MODE,name:D.title,price:D.price(c),sum:D.summary(c),min:D.min(c),key:'custom'+MODE+JSON.stringify(c)},1);
+  toast(D.title+' savatga qo\'shildi');renderChrome();return}
+});
+document.addEventListener('input',e=>{
+ if(e.target.dataset.r){const D=BD[MODE],k=e.target.dataset.r,f=D.fields.find(x=>x.k===k);D.cfg[k]=+e.target.value;const l=$('#rl-'+k);if(l)l.textContent=f.lb[D.cfg[k]];updSum();buildModel()}
+ if(e.target.id==='qrb'){qrBase=e.target.value;clearTimeout(drawQR.t);drawQR.t=setTimeout(drawQR,350)}
+ if(e.target.id==='qrn'){tableCount=Math.max(1,Math.min(40,+e.target.value||1));clearTimeout(drawQR.t);drawQR.t=setTimeout(drawQR,350)}
+});
+document.addEventListener('change',e=>{if(optsCtx&&optsCtx.change)optsCtx.change(e)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLayer()});
+addEventListener('hashchange',()=>{const m=(location.hash||'').match(/^#stol-(\d{1,2})$/);if(m){table=+m[1];renderChrome()}});
+
+/* ---------- live store (optional) ---------- */
+function seedSamples(){
+ const n=Date.now();
+ orders.push({id:'x1',no:214,table:3,items:[{name:'Double Fil',qty:1,price:58000,sum:'Sous: Ko\'p, Piyozsiz'},{name:'Kola 0.5 l',qty:2,price:10000,sum:'Muz: Oz'}],total:78000,status:1,tNew:n-90e3,tCook:n-70e3,tReady:0,tServed:0,prepMin:12,note:'',demo:1,sample:1});
+ orders.push({id:'x2',no:215,table:9,items:[{name:'Sezar',qty:1,price:38000,sum:'Qo\'shimcha tovuq, Krakersiz'}],total:50000,status:0,tNew:n-20e3,tCook:0,tReady:0,tServed:0,prepMin:7,note:'Tezroq bo\'lsa yaxshi',demo:1,sample:1});
+}
+seedSamples();
+(async function connect(){
+ try{
+  if(!window.claude||!claude.use)return;
+  db=await claude.use('db');if(!db)return;
+  let can=true;
+  try{const u=await claude.use('user');if(u){const w=await u.can('data.write');if(w===false)can=false;const ed=await u.canEdit();canStaff=!!ed}}catch(_){}
+  if(!can){db=null;return}
+  let first=true;
+  loadTimer=setTimeout(()=>toast('Jonli ma\'lumotga ulanish sekin. Demo rejim davom etadi.'),10000);
+  unsub=db.collection('orders').orderBy('tNew','desc').limit(100).onSnapshot(snap=>{
+   clearTimeout(loadTimer);
+   if(snap.metadata.fromCache&&first)return;
+   if(first){first=false;live=true;orders=[]}
+   orders=snap.docs.map(d=>({id:d.id,...d.data()}));
+   notify();renderChrome();render();
+  },err=>{live=false;toast('Jonli ulanish uzildi.');renderChrome()});
+ }catch(e){}
+})();
+
+go('menu');
+})();
+</script>
+
+</body></html>
